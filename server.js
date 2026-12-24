@@ -13,6 +13,9 @@ try { process.loadEnvFile(path.join(__dirname, ".env")); } catch {} // Node 20.1
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
 
+// Health check untuk memudahkan pengecekan deployment.
+app.get("/healthz", (req, res) => res.json({ status: "ok" }));
+
 const CATEGORIES = { barat: "Barat Populer", trending: "Trending", pop: "Pop Indo", galau: "Galau", dangdut: "Dangdut", akustik: "Akustik" };
 
 const cache = new Map();
@@ -213,8 +216,14 @@ app.use((err, req, res, next) => {
   res.status(502).json({ error: err.message });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Revibe jalan di http://localhost:${PORT}`);
-  western().catch((e) => console.error("Chart barat:", e.message)); // disiapkan lebih awal
-});
+// Vercel mengimpor Express app ini sebagai satu Node.js Function.
+// Saat dijalankan lokal lewat `npm start`, server tetap membuka port seperti biasa.
+if (require.main === module && !process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Revibe jalan di http://localhost:${PORT}`);
+    western().catch((e) => console.error("Chart barat:", e.message)); // disiapkan lebih awal
+  });
+}
+
+module.exports = app;
