@@ -3,7 +3,7 @@ Object.assign(PATHS, {
   mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
   upload: "M12 16V4M7 9l5-5 5 5M4 17v3h16v-3",
 });
-const MAX = 8 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024;
 const fMic = button("", "findbtn", () => listen()), fUp = button("", "findbtn", () => fFile.click()), fFile = el("input");
 const fBar = el("div", "findbar");
 fMic.append(iconButton("mic", "").firstChild, el("span", "", "Cari dari suara"));
@@ -31,7 +31,7 @@ function showFound(r) {
 
 async function identify(blob) {
   const mine = ++job;
-  if (blob.size > MAX) return toast("File terlalu besar, maksimal 8 MB.");
+  if (blob.size > MAX) return toast("File terlalu besar, maksimal 4 MB.");
   openSheet("Cari lagu", el("p", "sub", "Sedang mengenali..."), loader());
   try {
     const { result } = await api("/api/recognize", { method: "POST", headers: { "content-type": "application/octet-stream" }, body: blob });
